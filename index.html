@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reflection Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #fafaf8;
+            color: #2a2a2a;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+            border-bottom: 1px solid #e0deda;
+            padding-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #6b6b6b;
+            letter-spacing: 1px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 50px;
+            border-bottom: 1px solid #e0deda;
+            padding-bottom: 20px;
+        }
+
+        .nav-tabs button {
+            background: none;
+            border: none;
+            font-size: 14px;
+            letter-spacing: 0.8px;
+            color: #8a8a8a;
+            cursor: pointer;
+            padding: 10px 0;
+            transition: color 0.2s;
+            font-weight: 500;
+        }
+
+        .nav-tabs button.active {
+            color: #2a2a2a;
+            border-bottom: 2px solid #2a2a2a;
+            margin-bottom: -22px;
+        }
+
+        .nav-tabs button:hover:not(.active) {
+            color: #4a4a4a;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            margin-bottom: 60px;
+            align-items: start;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 450px;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .chart-title {
+            font-size: 14px;
+            letter-spacing: 0.8px;
+            color: #6b6b6b;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        .input-section {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .input-section h3 {
+            font-size: 14px;
+            letter-spacing: 0.8px;
+            color: #6b6b6b;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0eded;
+        }
+
+        .form-group:last-child {
+            border-bottom: none;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            flex: 1;
+            color: #2a2a2a;
+        }
+
+        .form-group input[type="range"] {
+            flex: 0.6;
+            margin: 0 20px;
+            cursor: pointer;
+            height: 3px;
+            appearance: none;
+            background: linear-gradient(to right, #e0deda 0%, #2a2a2a 100%);
+            border-radius: 2px;
+            outline: none;
+        }
+
+        .form-group input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #2a2a2a;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+
+        .form-group input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #2a2a2a;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+
+        .rating-value {
+            font-weight: 600;
+            min-width: 30px;
+            text-align: right;
+            color: #2a2a2a;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #f0eded;
+        }
+
+        button.primary {
+            flex: 1;
+            padding: 12px 24px;
+            background: #2a2a2a;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: background 0.2s;
+        }
+
+        button.primary:hover {
+            background: #1a1a1a;
+        }
+
+        button.secondary {
+            flex: 1;
+            padding: 12px 24px;
+            background: white;
+            color: #2a2a2a;
+            border: 1px solid #e0deda;
+            border-radius: 6px;
+            font-size: 13px;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+
+        button.secondary:hover {
+            background: #f5f4f2;
+        }
+
+        .date-selector {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #f0eded;
+        }
+
+        .date-selector label {
+            font-size: 12px;
+            letter-spacing: 0.6px;
+            color: #6b6b6b;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .date-selector select {
+            font-size: 12px;
+            padding: 6px 10px;
+            border: 1px solid #e0deda;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            color: #2a2a2a;
+        }
+
+        .trend-full {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            margin-bottom: 40px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #8a8a8a;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 900px) {
+            .grid {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .nav-tabs {
+                gap: 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #2a2a2a;
+            color: white;
+            padding: 14px 24px;
+            border-radius: 6px;
+            font-size: 13px;
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Five years of growth</h1>
+            <p class="subtitle">A reflection dashboard for two</p>
+        </header>
+
+        <div class="nav-tabs">
+            <button class="nav-btn active" data-tab="input">This Year</button>
+            <button class="nav-btn" data-tab="history">Past Years</button>
+            <button class="nav-btn" data-tab="trends">Five Year View</button>
+            <button class="nav-btn" data-tab="goals">2027 Goals</button>
+        </div>
+
+        <!-- Input Section -->
+        <div id="input" class="section active">
+            <div class="grid">
+                <div class="chart-container">
+                    <div class="chart-title">Life wheel - 2026</div>
+                    <canvas id="radarChart"></canvas>
+                </div>
+
+                <div class="input-section">
+                    <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 25px;">
+                        <h3><strong>Rate each area</strong></h3>
+                        <div class="chart-title">Rate from 1 to 10</div>
+                    </div>
+                    <form id="ratingForm">
+                        <div class="form-group">
+                            <label>💼 Career</label>
+                            <input type="range" min="1" max="10" value="5" class="rating-input" data-area="Career">
+                            <span class="rating-value">5</span>
+                        </div>
+                        <div class="form-group">
+                            <label>💰 Finances</label>
+                            <input type="range" min="1" max="10" value="5" class="rating-input" data-area="Finances">
+                            <span class="rating-value">5</span>
+                        </div>
+                        <div class="form-group">
+                            <label>😊 Happiness</label>
+                            <input type="range" min="1" max="10" value="5" class="rating-input" data-area="Happiness">
+                            <span class="rating-value">5</span>
+                        </div>
+                        <div class="form-group">
+                            <label>💪 Health</label>
+                            <input type="range" min="1" max="10" value="5" class="rating-input" data-area="Health">
+                            <span class="rating-value">5</span>
+                        </div>
+                        <div class="form-group">
+                            <label>🎨 Hobbies</label>
+                            <input type="range" min="1" max="10" value="5" class="rating-input" data-area="Hobbies">
+                            <span class="rating-value">5</span>
+                        </div>
+                        <div class="form-group">
+                            <label>📚 Learning</label>
+                            <input type="range" min="1" max="10" value="5" class="rating-input" data-area="Learning">
+                            <span class="rating-value">5</span>
+                        </div>
+                        <div class="form-group">
+                            <label>🧠 Mental Health</label>
+                            <input type="range" min="1" max="10" value="5" class="rating-input" data-area="Mental Health">
+                            <span class="rating-value">5</span>
+                        </div>
+                        <div class="form-group">
+                            <label>❤️ Relationship</label>
+                            <input type="range" min="1" max="10" value="5" class="rating-input" data-area="Relationship">
+                            <span class="rating-value">5</span>
+                        </div>
+                        <div class="form-group">
+                            <label>👋 Social Life</label>
+                            <input type="range" min="1" max="10" value="5" class="rating-input" data-area="Social Life">
+                            <span class="rating-value">5</span>
+                        </div>
+                        <div class="form-group">
+                            <label>✨ Spirituality</label>
+                            <input type="range" min="1" max="10" value="5" class="rating-input" data-area="Spirituality">
+                            <span class="rating-value">5</span>
+                        </div>
+
+                        <div class="button-group">
+                            <button type="button" class="secondary" id="clearBtn">Clear</button>
+                            <button type="button" class="primary" id="saveBtn">Save response</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Past Years Section -->
+        <div id="history" class="section">
+            <div style="margin-bottom: 40px;">
+                <div style="display: flex; gap: 20px; margin-bottom: 30px;">
+                    <label style="font-size: 14px; font-weight: 500; color: #2a2a2a;">
+                        Select a past year to add or edit:
+                        <select id="historyYearSelect" style="margin-left: 15px; font-size: 14px; padding: 8px 12px; border: 1px solid #e0deda; border-radius: 4px; background: white; cursor: pointer; color: #2a2a2a;">
+                            <option value="2022">2022</option>
+                            <option value="2023">2023</option>
+                            <option value="2024">2024</option>
+                            <option value="2025">2025</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 25px;">
+                    <h3 id="historyYearTitle"><strong>2022 Reflection</strong></h3>
+                    <div class="chart-title">Rate from 1 to 10</div>
+                </div>
+                <form id="historyForm">
+                    <div class="form-group">
+                        <label>💼 Career</label>
+                        <input type="range" min="1" max="10" value="5" class="history-input" data-area="Career">
+                        <span class="rating-value">5</span>
+                    </div>
+                    <div class="form-group">
+                        <label>💰 Finances</label>
+                        <input type="range" min="1" max="10" value="5" class="history-input" data-area="Finances">
+                        <span class="rating-value">5</span>
+                    </div>
+                    <div class="form-group">
+                        <label>😊 Happiness</label>
+                        <input type="range" min="1" max="10" value="5" class="history-input" data-area="Happiness">
+                        <span class="rating-value">5</span>
+                    </div>
+                    <div class="form-group">
+                        <label>💪 Health</label>
+                        <input type="range" min="1" max="10" value="5" class="history-input" data-area="Health">
+                        <span class="rating-value">5</span>
+                    </div>
+                    <div class="form-group">
+                        <label>🎨 Hobbies</label>
+                        <input type="range" min="1" max="10" value="5" class="history-input" data-area="Hobbies">
+                        <span class="rating-value">5</span>
+                    </div>
+                    <div class="form-group">
+                        <label>📚 Learning</label>
+                        <input type="range" min="1" max="10" value="5" class="history-input" data-area="Learning">
+                        <span class="rating-value">5</span>
+                    </div>
+                    <div class="form-group">
+                        <label>🧠 Mental Health</label>
+                        <input type="range" min="1" max="10" value="5" class="history-input" data-area="Mental Health">
+                        <span class="rating-value">5</span>
+                    </div>
+                    <div class="form-group">
+                        <label>❤️ Relationship</label>
+                        <input type="range" min="1" max="10" value="5" class="history-input" data-area="Relationship">
+                        <span class="rating-value">5</span>
+                    </div>
+                    <div class="form-group">
+                        <label>👋 Social Life</label>
+                        <input type="range" min="1" max="10" value="5" class="history-input" data-area="Social Life">
+                        <span class="rating-value">5</span>
+                    </div>
+                    <div class="form-group">
+                        <label>✨ Spirituality</label>
+                        <input type="range" min="1" max="10" value="5" class="history-input" data-area="Spirituality">
+                        <span class="rating-value">5</span>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" class="secondary" id="historyClearBtn">Clear</button>
+                        <button type="button" class="primary" id="historySaveBtn">Save year</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Trends Section -->
+        <div id="trends" class="section">
+            <div class="trend-full">
+                <div class="chart-title" style="margin-bottom: 30px;">Five year progression</div>
+                <div style="position: relative; height: 400px;">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <div class="trend-full">
+                <div class="chart-title" style="margin-bottom: 30px;">Summary insights 2025 vs 2026</div>
+                <div id="summaryInsights" style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                    <div style="background: #f0f9f0; padding: 20px; border-radius: 8px; border-left: 4px solid #7ed321;">
+                        <div style="font-size: 12px; color: #6b6b6b; font-weight: 500; margin-bottom: 10px;">Top growth areas</div>
+                        <div id="topGrowthContainer" style="font-size: 14px; color: #2a2a2a;"></div>
+                    </div>
+                    <div style="background: #fef5f5; padding: 20px; border-radius: 8px; border-left: 4px solid #f5a623;">
+                        <div style="font-size: 12px; color: #6b6b6b; font-weight: 500; margin-bottom: 10px;">Areas needing attention</div>
+                        <div id="attentionContainer" style="font-size: 14px; color: #2a2a2a;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="trend-full">
+                <div class="chart-title" style="margin-bottom: 30px;">Five year average</div>
+                <div style="background: #fafaf8; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+                    <div style="font-size: 12px; color: #2a2a2a; font-weight: 500; margin-bottom: 10px;">How to read</div>
+                    <div style="font-size: 12px; color: #8a8a8a; line-height: 1.8;">
+                        <div style="margin-bottom: 8px;">• The big number is your average rating from 2022 to 2026</div>
+                        <div style="margin-bottom: 8px;">• The badge shows your performance level: Strong (7-10), Moderate (5-6), Focus (1-4)</div>
+                        <div>• The arrow shows how you changed from 2025 to 2026 (↑ improved, ↓ declined, → unchanged)</div>
+                    </div>
+                </div>
+                <div id="snapshotContainer"></div>
+            </div>
+        </div>
+
+        <!-- Goals Section -->
+        <div id="goals" class="section">
+            <div class="trend-full">
+                <div class="chart-title" style="margin-bottom: 30px;">2027 goals</div>
+                <form id="goalsForm">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px;">
+                        <!-- Goals will be populated by JavaScript -->
+                    </div>
+                    <div class="button-group" style="margin-top: 30px;">
+                        <button type="button" class="primary" id="saveGoalsBtn">Save goals</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const AREAS = [
+            'Career',
+            'Finances',
+            'Happiness',
+            'Health',
+            'Hobbies',
+            'Learning',
+            'Mental Health',
+            'Relationship',
+            'Social Life',
+            'Spirituality'
+        ];
+
+        const AREA_ICONS = {
+            'Career': '💼',
+            'Finances': '💰',
+            'Happiness': '😊',
+            'Health': '💪',
+            'Hobbies': '🎨',
+            'Learning': '📚',
+            'Mental Health': '🧠',
+            'Relationship': '❤️',
+            'Social Life': '👋',
+            'Spirituality': '✨'
+        };
+
+        const YEARS = [2022, 2023, 2024, 2025, 2026];
+
+        const COLORS = {
+            area1: '#8b7d7d',
+            area2: '#9a8f8f',
+            area3: '#a59999',
+            area4: '#b0a3a3',
+            area5: '#baaead',
+            border: '#e0deda',
+            text: '#2a2a2a',
+            year2022: '#4a90e2',
+            year2023: '#7ed321',
+            year2024: '#f5a623',
+            year2025: '#bd10e0',
+            year2026: '#50e3c2'
+        };
+
+        let radarChart, trendChart;
+        let currentYear = 2026;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            setupEventListeners();
+            initCharts();
+            updateCharts();
+        });
+
+        function setupEventListeners() {
+            // Tab navigation
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const tab = e.target.dataset.tab;
+                    switchTab(tab);
+                    if (tab === 'history') {
+                        loadHistoryYear(2021);
+                    }
+                });
+            });
+
+            // Current year range inputs
+            document.querySelectorAll('.rating-input').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const value = e.target.value;
+                    e.target.parentElement.querySelector('.rating-value').textContent = value;
+                    updateRadarChart();
+                });
+            });
+
+            // History year range inputs
+            document.querySelectorAll('.history-input').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const value = e.target.value;
+                    e.target.parentElement.querySelector('.rating-value').textContent = value;
+                });
+            });
+
+            // Current year buttons
+            document.getElementById('saveBtn').addEventListener('click', saveResponse);
+            document.getElementById('clearBtn').addEventListener('click', clearForm);
+            
+            // Past years buttons
+            document.getElementById('historySaveBtn').addEventListener('click', saveHistoryResponse);
+            document.getElementById('historyClearBtn').addEventListener('click', clearHistoryForm);
+            
+            // History year selector
+            document.getElementById('historyYearSelect').addEventListener('change', (e) => {
+                loadHistoryYear(parseInt(e.target.value));
+            });
+
+            // Goals
+            document.getElementById('saveGoalsBtn').addEventListener('click', saveGoals);
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tab === 'trends') {
+                setTimeout(() => {
+                    if (trendChart) trendChart.resize();
+                }, 100);
+            }
+        }
+
+        function initCharts() {
+            // Radar Chart
+            const radarCtx = document.getElementById('radarChart').getContext('2d');
+            radarChart = new Chart(radarCtx, {
+                type: 'radar',
+                data: {
+                    labels: AREAS,
+                    datasets: [{
+                        label: '2024',
+                        data: AREAS.map(() => 5),
+                        borderColor: COLORS.text,
+                        backgroundColor: 'rgba(42, 42, 42, 0.05)',
+                        borderWidth: 2,
+                        pointRadius: 4,
+                        pointBackgroundColor: COLORS.text,
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 10,
+                            ticks: {
+                                stepSize: 2,
+                                color: '#8a8a8a',
+                                font: { size: 11 }
+                            },
+                            grid: {
+                                color: COLORS.border
+                            },
+                            angleLines: {
+                                color: COLORS.border
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Trend Chart
+            const trendCtx = document.getElementById('trendChart').getContext('2d');
+            trendChart = new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: AREAS,
+                    datasets: []
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 12 },
+                                color: COLORS.text,
+                                padding: 15,
+                                usePointStyle: true
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 10,
+                            ticks: {
+                                stepSize: 2,
+                                color: '#8a8a8a',
+                                font: { size: 11 }
+                            },
+                            grid: {
+                                color: COLORS.border,
+                                drawBorder: false
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#8a8a8a',
+                                font: { size: 11 }
+                            },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateRadarChart() {
+            const values = Array.from(document.querySelectorAll('.rating-input')).map(input => 
+                parseInt(input.value)
+            );
+            radarChart.data.datasets[0].data = values;
+            radarChart.update();
+        }
+
+        function updateTrendChart() {
+            const data = loadData();
+            const yearColors = [COLORS.year2022, COLORS.year2023, COLORS.year2024, COLORS.year2025, COLORS.year2026];
+
+            trendChart.data.datasets = YEARS.map((year, idx) => {
+                const yearData = data[year] || {};
+                const values = AREAS.map(area => yearData[area] || 0);
+                return {
+                    label: year.toString(),
+                    data: values,
+                    borderColor: yearColors[idx],
+                    backgroundColor: `rgba(42, 42, 42, ${0.02 + idx * 0.02})`,
+                    borderWidth: 2,
+                    pointRadius: 3,
+                    pointBackgroundColor: yearColors[idx],
+                    tension: 0.3,
+                    fill: false
+                };
+            });
+            trendChart.update();
+        }
+
+        function saveResponse() {
+            const data = loadData();
+            const currentData = {};
+
+            document.querySelectorAll('.rating-input').forEach(input => {
+                currentData[input.dataset.area] = parseInt(input.value);
+            });
+
+            if (!data[currentYear]) data[currentYear] = {};
+            data[currentYear] = currentData;
+
+            localStorage.setItem('reflectionData', JSON.stringify(data));
+            showToast('Response saved');
+            updateTrendChart();
+            updateSnapshots();
+        }
+
+        function clearForm() {
+            document.querySelectorAll('.rating-input').forEach(input => {
+                input.value = 5;
+                input.parentElement.querySelector('.rating-value').textContent = '5';
+            });
+            updateRadarChart();
+        }
+
+        function loadData() {
+            const stored = localStorage.getItem('reflectionData');
+            return stored ? JSON.parse(stored) : {};
+        }
+
+        function updateSnapshots() {
+            const data = loadData();
+            const container = document.getElementById('snapshotContainer');
+
+            // Calculate averages and year-over-year changes
+            const snapshots = [];
+            AREAS.forEach(area => {
+                // Calculate average across all years
+                let total = 0;
+                let count = 0;
+                YEARS.forEach(year => {
+                    const yearData = data[year] || {};
+                    if (yearData[area]) {
+                        total += yearData[area];
+                        count++;
+                    }
+                });
+                const average = count > 0 ? (total / count).toFixed(1) : 0;
+                
+                // Get last year value (2025) and current year value (2026)
+                const lastYearData = data[2025] || {};
+                const currentYearData = data[2026] || {};
+                const lastYearValue = lastYearData[area] || null;
+                const currentYearValue = currentYearData[area] || null;
+                
+                // Calculate change
+                let change = null;
+                let changePercent = null;
+                if (lastYearValue !== null && currentYearValue !== null) {
+                    change = currentYearValue - lastYearValue;
+                    changePercent = lastYearValue !== 0 ? ((change / lastYearValue) * 100).toFixed(0) : 0;
+                }
+                
+                snapshots.push({
+                    area: area,
+                    average: average,
+                    change: change,
+                    changePercent: changePercent,
+                    currentValue: currentYearValue
+                });
+            });
+            
+            // Sort to identify top performers and areas needing attention
+            const sortedByChange = [...snapshots].sort((a, b) => (b.change || 0) - (a.change || 0));
+            const topGrowth = sortedByChange.slice(0, 2);
+            const needsAttention = sortedByChange.slice(-2);
+            
+            // Update summary insights
+            updateSummaryInsights(topGrowth, needsAttention);
+            
+            let html = '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">';
+            snapshots.forEach(snapshot => {
+                const isTopGrowth = topGrowth.some(t => t.area === snapshot.area);
+                const needsAttentionFlag = needsAttention.some(n => n.area === snapshot.area && (n.change === null || n.change < 0));
+                
+                // Determine performance badge color based on 5-year average
+                let performanceColor = '#2a2a2a';
+                let performanceBackground = '#fafaf8';
+                let performanceBadge = '';
+                const avg = parseFloat(snapshot.average);
+                
+                if (avg >= 7) {
+                    performanceColor = '#7ed321';
+                    performanceBackground = '#f0f9f0';
+                    performanceBadge = 'Strong';
+                } else if (avg >= 5) {
+                    performanceColor = '#f5a623';
+                    performanceBackground = '#fef9f0';
+                    performanceBadge = 'Moderate';
+                } else {
+                    performanceColor = '#e85d75';
+                    performanceBackground = '#fef5f5';
+                    performanceBadge = 'Focus';
+                }
+                
+                // Apply border styling for growth/attention
+                let borderStyle = 'none';
+                
+                let arrowHtml = '';
+                if (snapshot.change !== null) {
+                    if (snapshot.change > 0) {
+                        arrowHtml = `<div style="font-size: 14px; color: #7ed321; margin-bottom: 8px;">↑ +${snapshot.changePercent}%</div>`;
+                    } else if (snapshot.change < 0) {
+                        arrowHtml = `<div style="font-size: 14px; color: #f5a623; margin-bottom: 8px;">↓ ${snapshot.changePercent}%</div>`;
+                    } else {
+                        arrowHtml = `<div style="font-size: 14px; color: #8a8a8a; margin-bottom: 8px;">→ 0%</div>`;
+                    }
+                }
+                
+                html += `
+                    <div style="text-align: left; padding: 15px; background: ${performanceBackground}; border-radius: 6px; border: ${borderStyle};">
+                        <div style="display: inline-block; background: ${performanceColor}; color: white; padding: 3px 8px; border-radius: 12px; font-size: 9px; font-weight: 500; margin-bottom: 10px; letter-spacing: 0.5px;">${performanceBadge}</div>
+                        <div style="font-size: 28px; font-weight: 600; color: #2a2a2a; margin-bottom: 5px;">${snapshot.average}</div>
+                        ${arrowHtml}
+                        <div style="display: flex; align-items: center; gap: 5px; font-size: 11px; color: #8a8a8a; letter-spacing: 0.5px;">
+                            <span style="font-size: 14px;">${AREA_ICONS[snapshot.area]}</span>
+                            <span style="font-weight: 600; color: #2a2a2a;">${snapshot.area}</span>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function updateSummaryInsights(topGrowth, needsAttention) {
+            const topGrowthContainer = document.getElementById('topGrowthContainer');
+            const attentionContainer = document.getElementById('attentionContainer');
+            
+            // Top growth
+            let topGrowthHtml = '';
+            topGrowth.forEach(item => {
+                if (item.change !== null && item.change > 0) {
+                    topGrowthHtml += `<div style="margin-bottom: 8px;"><strong>${item.area}</strong><br/>↑ +${item.changePercent}% (${item.change > 0 ? '+' : ''}${item.change.toFixed(1)})</div>`;
+                }
+            });
+            if (!topGrowthHtml) {
+                topGrowthHtml = '<div style="color: #8a8a8a;">No data for comparison</div>';
+            }
+            topGrowthContainer.innerHTML = topGrowthHtml;
+            
+            // Needs attention
+            let attentionHtml = '';
+            needsAttention.forEach(item => {
+                if (item.change !== null && item.change < 0) {
+                    attentionHtml += `<div style="margin-bottom: 8px;"><strong>${item.area}</strong><br/>↓ ${item.changePercent}% (${item.change.toFixed(1)})</div>`;
+                }
+            });
+            if (!attentionHtml) {
+                attentionHtml = '<div style="color: #8a8a8a;">All categories stable or improving</div>';
+            }
+            attentionContainer.innerHTML = attentionHtml;
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function loadHistoryYear(year) {
+            const data = loadData();
+            const yearData = data[year] || {};
+
+            document.getElementById('historyYearTitle').innerHTML = '<strong>' + year + ' Reflection</strong>';
+            
+            document.querySelectorAll('.history-input').forEach(input => {
+                const area = input.dataset.area;
+                const value = yearData[area] || 5;
+                input.value = value;
+                input.parentElement.querySelector('.rating-value').textContent = value;
+            });
+        }
+
+        function saveHistoryResponse() {
+            const year = parseInt(document.getElementById('historyYearSelect').value);
+            const data = loadData();
+            const historyData = {};
+
+            document.querySelectorAll('.history-input').forEach(input => {
+                historyData[input.dataset.area] = parseInt(input.value);
+            });
+
+            if (!data[year]) data[year] = {};
+            data[year] = historyData;
+
+            localStorage.setItem('reflectionData', JSON.stringify(data));
+            showToast('Year ' + year + ' saved');
+            updateTrendChart();
+        }
+
+        function clearHistoryForm() {
+            document.querySelectorAll('.history-input').forEach(input => {
+                input.value = 5;
+                input.parentElement.querySelector('.rating-value').textContent = '5';
+            });
+        }
+
+        function updateCharts() {
+            updateRadarChart();
+            updateTrendChart();
+            updateSnapshots();
+            updateGoalsForm();
+        }
+
+        function updateGoalsForm() {
+            const data = loadData();
+            const goals = data.goals || {};
+            const goalsContainer = document.querySelector('#goalsForm div[style*="display: grid"]');
+            
+            let html = '';
+            AREAS.forEach(area => {
+                // Calculate 5-year average
+                let total = 0;
+                let count = 0;
+                YEARS.forEach(year => {
+                    const yearData = data[year] || {};
+                    if (yearData[area]) {
+                        total += yearData[area];
+                        count++;
+                    }
+                });
+                const average = count > 0 ? (total / count).toFixed(1) : 0;
+                const goal = goals[area] || 8;
+                const gap = (goal - average).toFixed(1);
+                const gapColor = gap > 0 ? '#f5a623' : '#7ed321';
+                
+                html += `
+                    <div style="background: #fafaf8; padding: 15px; border-radius: 6px;" class="goal-card" data-area="${area}">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 15px;">
+                            <span style="font-size: 16px;">${AREA_ICONS[area]}</span>
+                            <div style="font-size: 13px; font-weight: 500; color: #2a2a2a;">${area}</div>
+                        </div>
+                        
+                        <div style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <span style="font-size: 11px; color: #6b6b6b;">Current average</span>
+                                <span class="goal-current" style="font-size: 16px; font-weight: 600; color: #2a2a2a;">${average}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-size: 11px; color: #6b6b6b;">Your goal</span>
+                                <span class="goal-target" style="font-size: 16px; font-weight: 600; color: #2a2a2a;">${goal}</span>
+                            </div>
+                        </div>
+                        
+                        <input type="range" min="1" max="10" value="${goal}" class="goal-input" data-area="${area}" style="width: 100%; margin-bottom: 12px;">
+                        
+                        <div style="background: white; padding: 10px; border-radius: 4px; text-align: center;">
+                            <div style="font-size: 10px; color: #8a8a8a; margin-bottom: 4px;">To achieve</div>
+                            <div class="goal-gap" style="font-size: 18px; font-weight: 600; color: ${gapColor};">${gap > 0 ? '+' : ''}${gap}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            goalsContainer.innerHTML = html;
+            
+            // Add event listeners to goal inputs
+            document.querySelectorAll('.goal-input').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const goal = parseInt(e.target.value);
+                    const area = e.target.dataset.area;
+                    const card = e.target.closest('.goal-card');
+                    
+                    // Find current average from the card
+                    const currentAvg = parseFloat(card.querySelector('.goal-current').textContent);
+                    const gap = (goal - currentAvg).toFixed(1);
+                    const gapColor = gap > 0 ? '#f5a623' : '#7ed321';
+                    
+                    // Update goal target number
+                    card.querySelector('.goal-target').textContent = goal;
+                    
+                    // Update gap display
+                    const gapElement = card.querySelector('.goal-gap');
+                    gapElement.textContent = gap > 0 ? '+' + gap : gap;
+                    gapElement.style.color = gapColor;
+                });
+            });
+        }
+
+        function saveGoals() {
+            const data = loadData();
+            const goals = {};
+            
+            document.querySelectorAll('.goal-input').forEach(input => {
+                goals[input.dataset.area] = parseInt(input.value);
+            });
+            
+            data.goals = goals;
+            localStorage.setItem('reflectionData', JSON.stringify(data));
+            showToast('Goals saved');
+        }
+    </script>
+</body>
+</html>
